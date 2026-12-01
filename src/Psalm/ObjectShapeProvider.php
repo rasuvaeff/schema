@@ -137,7 +137,7 @@ final class ObjectShapeProvider implements MethodReturnTypeProviderInterface
     {
         $shape = $templates[0] ?? null;
 
-        if ($shape === null || !$shape->isSingle()) {
+        if ($shape === null || \count($shape->getAtomicTypes()) !== 1) {
             return null;
         }
 
@@ -254,7 +254,7 @@ final class ObjectShapeProvider implements MethodReturnTypeProviderInterface
 
         $type = $source->getNodeTypeProvider()->getType($arg->value);
 
-        if (!$type instanceof Union || !$type->isSingle()) {
+        if (!$type instanceof Union || \count($type->getAtomicTypes()) !== 1) {
             return false;
         }
 
@@ -276,7 +276,7 @@ final class ObjectShapeProvider implements MethodReturnTypeProviderInterface
 
         $type = $source->getNodeTypeProvider()->getType($arg->value);
 
-        if (!$type instanceof Union || !$type->isSingle()) {
+        if (!$type instanceof Union || \count($type->getAtomicTypes()) !== 1) {
             return null;
         }
 
@@ -332,7 +332,7 @@ final class ObjectShapeProvider implements MethodReturnTypeProviderInterface
 
     private static function property(Union $schema, ?Expr $declaration): ?Union
     {
-        if (!$schema->isSingle()) {
+        if (\count($schema->getAtomicTypes()) !== 1) {
             return null;
         }
 
