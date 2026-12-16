@@ -56,7 +56,7 @@ final class ObjectShapeFixture
             'point' => Schema::tuple([Schema::float(), Schema::float()]),
         ])->parse($input)->orThrow();
 
-        /** @psalm-check-type-exact $value = array{tags: list<string>, labels: array<string, int>, parent: int|null, nullableChain: null|string, role: Role, kind: 'creator', state: 'paid'|'pending', refined: int, asString: non-empty-lowercase-string, meta: mixed, point: list<mixed>} */
+        /** @psalm-check-type-exact $value = array{tags: list<string>, labels: array<string, int>, parent: int|null, nullableChain: null|string, role: Role, kind: 'creator', state: 'paid'|'pending', refined: int, asString: lowercase-string&non-falsy-string, meta: mixed, point: list<mixed>} */
 
         $this->checked[] = $value;
     }
