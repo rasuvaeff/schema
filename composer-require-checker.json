@@ -17,6 +17,8 @@
         "Psalm\\Type\\Atomic\\TGenericObject",
         "Psalm\\Type\\Atomic\\TKeyedArray",
         "Psalm\\Type\\Atomic\\TNamedObject",
+        "Psalm\\Type\\Atomic\\TNonEmptyLowercaseString",
+        "Psalm\\Type\\Atomic\\TNonFalsyLowercaseString",
         "Psalm\\Type\\Union",
         "Yiisoft\\Validator\\Exception\\UnexpectedRuleException",
         "Yiisoft\\Validator\\Result",

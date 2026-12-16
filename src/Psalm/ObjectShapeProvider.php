@@ -20,6 +20,8 @@ use Psalm\Type\Atomic\TEnumCase;
 use Psalm\Type\Atomic\TGenericObject;
 use Psalm\Type\Atomic\TKeyedArray;
 use Psalm\Type\Atomic\TNamedObject;
+use Psalm\Type\Atomic\TNonEmptyLowercaseString;
+use Psalm\Type\Atomic\TNonFalsyLowercaseString;
 use Psalm\Type\Union;
 use Rasuvaeff\Schema\Combinator\IntoSchema;
 use Rasuvaeff\Schema\Combinator\RefineSchema;
@@ -53,7 +55,11 @@ use Rasuvaeff\Schema\Unknown;
  * treated as possibly undefined — the sound choice. `Unknown::Passthrough`
  * (or a mode that is not a literal case) leaves the shape unsealed
  * (`...<string, mixed>`). Anything the plugin cannot read precisely falls
- * back to the declared `array<string, mixed>`.
+ * back to the declared `array<string, mixed>`. A transform's target is
+ * Psalm's own inference of the closure, and that refinement drifted between
+ * Psalm minors — it is canonicalized to the 7.0 rendering (see
+ * {@see canonical()}) so the inferred shape does not depend on the
+ * installed minor.
  *
  * @internal
  */
@@ -346,7 +352,7 @@ final class ObjectShapeProvider implements MethodReturnTypeProviderInterface
             return self::value($atomic);
         }
 
-        $value = $atomic instanceof TGenericObject ? $atomic->type_params[0] : Type::getMixed();
+        $value = $atomic instanceof TGenericObject ? self::canonical($atomic->type_params[0]) : Type::getMixed();
 
         return $declaration instanceof Expr && self::defaulted($declaration)
             ? $value->setPossiblyUndefined(possibly_undefined: false)
@@ -376,6 +382,7 @@ final class ObjectShapeProvider implements MethodReturnTypeProviderInterface
     private static function value(TNamedObject $schema): Union
     {
         $params = $schema instanceof TGenericObject ? $schema->type_params : [];
+        $params = \array_map(self::canonical(...), $params);
         $first = $params[0] ?? Type::getMixed();
 
         return match (\strtolower($schema->value)) {
@@ -398,5 +405,43 @@ final class ObjectShapeProvider implements MethodReturnTypeProviderInterface
             \strtolower(ObjectSchema::class) => $first,
             default => Type::getMixed(),
         };
+    }
+
+    /**
+     * Psalm refines a lowercase non-falsy string differently across minors:
+     * the `^7.0` floor infers `non-empty-lowercase-string` for `'x' . $value`,
+     * newer minors the narrower `lowercase-string&non-falsy-string`. The
+     * plugin promises one shape for the whole supported range — a
+     * `@psalm-check-type-exact` pinned over a `transform()` target (this
+     * package's own fixture included) must not flip red with the installed
+     * minor — so the refinement is canonicalized to the floor rendering, a
+     * sound superset of the newer type. Other atomics pass through as they
+     * are.
+     */
+    private static function canonical(Union $type): Union
+    {
+        $refined = false;
+
+        foreach ($type->getAtomicTypes() as $atomic) {
+            if ($atomic instanceof TNonFalsyLowercaseString) {
+                $refined = true;
+
+                break;
+            }
+        }
+
+        if (!$refined) {
+            return $type;
+        }
+
+        $atomics = [];
+
+        foreach ($type->getAtomicTypes() as $atomic) {
+            $atomics[] = $atomic instanceof TNonFalsyLowercaseString
+                ? new TNonEmptyLowercaseString()
+                : $atomic;
+        }
+
+        return new Union($atomics);
     }
 }
