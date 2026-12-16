@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Psalm plugin: stop calling `Union::isSingle()`, deprecated in Psalm 7.24; the
   atomic count is checked instead. Inferred types are unchanged.
+- Psalm plugin: a `transform()` target type is canonicalized to the Psalm 7.0
+  rendering (`non-empty-lowercase-string`) instead of the narrower
+  `lowercase-string&non-falsy-string` newer Psalm minors infer for the same
+  closure, so an inferred shape no longer depends on the installed Psalm
+  minor. The plugin's own fixture stays green on both ends of `^7.0`.
 
 ## 1.1.2 — 2026-11-06
 
