@@ -326,7 +326,7 @@ jobs:
           LATEST_MAJOR="${LATEST_VERSION%%.*}"
           LATEST_MINOR="${LATEST_VERSION#*.}"; LATEST_MINOR="${LATEST_MINOR%%.*}"
           NEXT_MAJOR="${NEXT%%.*}"
-          NEXT_MINOR="${NEXT#*.}"; NEXT_MINOR="${NEXT%%.*}"
+          NEXT_MINOR="${NEXT#*.}"; NEXT_MINOR="${NEXT_MINOR%%.*}"
           # Only code 3 means "breaks detected". Anything else is roave itself
           # failing (128 when it cannot clone or resolve the old tag), and a
           # crash must never be waved through by a CHANGELOG heading or a
