@@ -33,7 +33,7 @@ Zod + fast-check in TypeScript); this is the PHP take, built on
 
 ## Requirements
 
-- PHP 8.3 / 8.4 / 8.5
+- PHP 8.3 / 8.4 / 8.5 / 8.6
 - `ext-mbstring`
 - `rasuvaeff/property-testing-core` ^1.2 (runtime — the generator port is the
   product, not a test utility)

@@ -23,7 +23,7 @@
         "source": "https://github.com/rasuvaeff/schema"
     },
     "require": {
-        "php": "8.3 - 8.5",
+        "php": "8.3 - 8.6",
         "ext-filter": "*",
         "ext-mbstring": "*",
         "rasuvaeff/property-testing-core": "^1.2"

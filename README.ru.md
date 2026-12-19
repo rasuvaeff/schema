@@ -34,7 +34,7 @@ Zod + fast-check в TypeScript); это PHP-версия, поверх
 
 ## Требования
 
-- PHP 8.3 / 8.4 / 8.5
+- PHP 8.3 / 8.4 / 8.5 / 8.6
 - `ext-mbstring`
 - `rasuvaeff/property-testing-core` ^1.2 (runtime — генераторный порт это
   продукт, не тестовая утилита)
