@@ -139,12 +139,16 @@ jobs:
       # `composer build` minus cs (php-cs-fixer refuses 8.6 syntax) and minus
       # require-checker (dropped above). Style and require-checker are covered
       # by the 8.3-8.5 jobs. Switch to `composer build` once both support 8.6.
+      # psalm:plugin runs on top of the template script: this package ships a
+      # Psalm plugin, and its inference fixtures are part of `composer build`
+      # on 8.3-8.5, so 8.6 must not skip them.
       - name: Build (PHP 8.6)
         if: ${{ matrix.php == '8.6' }}
         run: |
           composer validate --strict
           composer normalize --dry-run
           composer psalm
+          composer psalm:plugin
           composer test
 
   prefer-lowest:
