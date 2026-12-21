@@ -155,7 +155,7 @@ final class Schema
     }
 
     /**
-     * @param array<string, SchemaInterface> $properties bare schemas are
+     * @param array<string, SchemaInterface<*>> $properties bare schemas are
      *     required properties; `->optional()`/`->default()` wrap into
      *     {@see ObjectProperty}
      * @param Unknown $unknown what to do with undeclared keys: reject
@@ -169,7 +169,7 @@ final class Schema
     }
 
     /**
-     * @param list<SchemaInterface> $members tried in declaration
+     * @param list<SchemaInterface<*>> $members tried in declaration
      *     order, first success wins; overlapping members are an authoring
      *     error the parser will silently forgive — the first member wins
      */
@@ -180,7 +180,7 @@ final class Schema
 
     /**
      * @param string $property the discriminator key, e.g. `'type'`
-     * @param array<int|string, ObjectSchema> $branches tag → branch; each
+     * @param array<int|string, ObjectSchema<*>> $branches tag → branch; each
      *     branch must declare `$property` as a required literal equal to
      *     its key — checked eagerly
      */
@@ -190,7 +190,7 @@ final class Schema
     }
 
     /**
-     * @param list<SchemaInterface> $elements a fixed-length list;
+     * @param list<SchemaInterface<*>> $elements a fixed-length list;
      *     position i is validated by `$elements[i]`
      */
     public static function tuple(array $elements): TupleSchema
@@ -214,7 +214,7 @@ final class Schema
      * A deferred schema for recursive definitions; the factory runs once,
      * on first use.
      *
-     * @param Closure(): SchemaInterface $factory
+     * @param Closure(): SchemaInterface<*> $factory
      */
     public static function lazy(Closure $factory): LazySchema
     {

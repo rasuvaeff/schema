@@ -41,6 +41,7 @@ final class SchemaRule implements RuleInterface, SkipOnEmptyInterface, SkipOnErr
     use WhenTrait;
 
     /**
+     * @param SchemaInterface<*> $schema
      * @param bool|callable(mixed, bool): bool|null $skipOnEmpty see
      *     `yiisoft/validator` {@see SkipOnEmptyInterface}
      * @param Closure(mixed, ValidationContext): bool|null $when
@@ -54,6 +55,9 @@ final class SchemaRule implements RuleInterface, SkipOnEmptyInterface, SkipOnErr
         $this->skipOnEmpty = $skipOnEmpty;
     }
 
+    /**
+     * @return SchemaInterface<*>
+     */
     public function getSchema(): SchemaInterface
     {
         return $this->schema;

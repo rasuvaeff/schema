@@ -32,6 +32,8 @@ final class RoundTrip
     /**
      * Law 1, the package's own: everything the generator produces must
      * parse.
+     *
+     * @param SchemaInterface<*> $schema
      */
     public static function assertParses(SchemaInterface $schema, mixed $value): void
     {
@@ -51,6 +53,8 @@ final class RoundTrip
      * `wire` inverse, or a union whose members overlap (first success
      * wins, so the wire form may re-parse through another member), is
      * outside the law by construction — use a discriminated union.
+     *
+     * @param SchemaInterface<*> $schema
      */
     public static function assertWireRoundTrip(SchemaInterface $schema, mixed $value): void
     {
@@ -82,6 +86,7 @@ final class RoundTrip
      *     form of the hydrated object;
      *  3. wire → hydrate → wire is lossless.
      *
+     * @param SchemaInterface<*> $schema
      * @param \Closure(mixed): object $hydrate payload → domain object
      * @param \Closure(object): mixed $wire domain object → its wire form
      */

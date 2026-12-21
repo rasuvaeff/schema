@@ -40,10 +40,11 @@ use Rasuvaeff\Schema\SchemaType;
  */
 final class LazySchema extends SchemaType
 {
+    /** @var SchemaInterface<*>|null */
     private ?SchemaInterface $resolved = null;
 
     /**
-     * @param Closure(): SchemaInterface $factory
+     * @param Closure(): SchemaInterface<*> $factory
      */
     public function __construct(
         private readonly Closure $factory,
@@ -78,6 +79,8 @@ final class LazySchema extends SchemaType
 
     /**
      * @internal the recursion budget seam of {@see arbitrary()}
+     *
+     * @return Shrinkable<mixed>
      */
     public function generateBounded(Random $random): Shrinkable
     {
@@ -98,7 +101,10 @@ final class LazySchema extends SchemaType
         RecursionDepth::enter();
 
         try {
-            return $this->resolve()->arbitrary()->generate($random);
+            /** @var Shrinkable<mixed> $shrinkable */
+            $shrinkable = $this->resolve()->arbitrary()->generate($random);
+
+            return $shrinkable;
         } finally {
             RecursionDepth::exit();
         }
@@ -112,6 +118,8 @@ final class LazySchema extends SchemaType
 
     /**
      * @internal the memoization seam; the factory runs exactly once
+     *
+     * @return SchemaInterface<*>
      */
     public function resolve(): SchemaInterface
     {

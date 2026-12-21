@@ -26,7 +26,7 @@ use Rasuvaeff\Schema\UnionBranch;
 final class UnionSchema extends SchemaType
 {
     /**
-     * @param list<SchemaInterface<mixed>> $members tried in declaration
+     * @param list<SchemaInterface<*>> $members tried in declaration
      *     order, first success wins; overlapping members are an authoring
      *     error the parser will silently forgive — the first member wins
      */
@@ -82,7 +82,9 @@ final class UnionSchema extends SchemaType
         $pairs = [];
 
         foreach ($this->members as $member) {
-            $pairs[] = [1, $member->arbitrary()];
+            /** @var ArbitraryInterface<mixed> $arbitrary */
+            $arbitrary = $member->arbitrary();
+            $pairs[] = [1, $arbitrary];
         }
 
         return Gen::frequency($pairs);
