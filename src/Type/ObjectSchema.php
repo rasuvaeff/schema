@@ -44,7 +44,7 @@ use Rasuvaeff\Schema\Unknown;
 final class ObjectSchema extends SchemaType
 {
     /**
-     * @var array<array-key, ObjectProperty> declared names; a numeric name
+     * @var array<array-key, ObjectProperty<*>> declared names; a numeric name
      *     like "0" is an int key (PHP array semantics) and still an object key
      */
     public readonly array $properties;
@@ -56,7 +56,7 @@ final class ObjectSchema extends SchemaType
     public readonly array $anyOf;
 
     /**
-     * @param array<array-key, SchemaInterface> $properties bare schemas
+     * @param array<array-key, SchemaInterface<*>> $properties bare schemas
      *     are required; `->optional()`/`->default()` wrap into
      *     {@see ObjectProperty}
      * @param list<list<string>> $anyOf "at least one of" groups, each
@@ -74,9 +74,15 @@ final class ObjectSchema extends SchemaType
                 throw new \InvalidArgumentException('Property names must be non-empty strings');
             }
 
-            $normalized[$name] = $property instanceof ObjectProperty
-                ? $property
-                : new ObjectProperty($property);
+            if ($property instanceof ObjectProperty) {
+                $normalized[$name] = $property;
+
+                continue;
+            }
+
+            /** @var SchemaInterface<mixed> $bare */
+            $bare = $property;
+            $normalized[$name] = new ObjectProperty($bare);
         }
 
         foreach ($anyOf as $group) {
@@ -126,7 +132,7 @@ final class ObjectSchema extends SchemaType
      * Add properties or replace declared ones (same name); the unknown-key
      * mode and the groups are kept.
      *
-     * @param array<string, SchemaInterface> $properties
+     * @param array<string, SchemaInterface<*>> $properties
      *
      * @return ObjectSchema<array<string, mixed>>
      */
@@ -283,13 +289,16 @@ final class ObjectSchema extends SchemaType
         foreach ($this->properties as $name => $property) {
             $entry = $this->entry($name);
 
+            /** @var ArbitraryInterface<mixed> $arbitrary */
+            $arbitrary = $property->schema->arbitrary();
+
             if ($property->optional && !$property->hasDefault) {
                 $generators[] = Gen::frequency([
-                    [1, Gen::map($property->schema->arbitrary(), $entry)],
+                    [1, Gen::map($arbitrary, $entry)],
                     [1, Gen::constant([])],
                 ]);
             } else {
-                $generators[] = Gen::map($property->schema->arbitrary(), $entry);
+                $generators[] = Gen::map($arbitrary, $entry);
             }
         }
 
@@ -303,10 +312,15 @@ final class ObjectSchema extends SchemaType
             $properties = $this->properties;
             $fallbacks[] = Gen::flatMap(
                 Gen::elements($group),
-                static fn(string $name): ArbitraryInterface => Gen::map(
-                    $properties[$name]->schema->arbitrary(),
-                    static fn(mixed $value): array => [$group, [$name => $value]],
-                ),
+                static function (string $name) use ($properties, $group): ArbitraryInterface {
+                    /** @var ArbitraryInterface<mixed> $arbitrary */
+                    $arbitrary = $properties[$name]->schema->arbitrary();
+
+                    return Gen::map(
+                        $arbitrary,
+                        static fn(mixed $value): array => [$group, [$name => $value]],
+                    );
+                },
             );
         }
 

@@ -26,12 +26,18 @@ use Rasuvaeff\Schema\SchemaType;
  */
 final class ArraySchema extends SchemaType
 {
+    /**
+     * @param SchemaInterface<T> $element
+     */
     public function __construct(
         public readonly SchemaInterface $element,
         public readonly ?int $minCount = null,
         public readonly ?int $maxCount = null,
     ) {}
 
+    /**
+     * @return ArraySchema<T>
+     */
     public function minCount(int $count): self
     {
         if ($count < 0) {
@@ -45,6 +51,9 @@ final class ArraySchema extends SchemaType
         return new self(element: $this->element, minCount: $count, maxCount: $this->maxCount);
     }
 
+    /**
+     * @return ArraySchema<T>
+     */
     public function maxCount(int $count): self
     {
         if ($count < 0) {

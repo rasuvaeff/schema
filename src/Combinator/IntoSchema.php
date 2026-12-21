@@ -35,7 +35,7 @@ use Rasuvaeff\Schema\Type\ObjectSchema;
 final class IntoSchema extends SchemaType
 {
     /**
-     * @param ObjectSchema $object the source shape: parsed, defaulted,
+     * @param ObjectSchema<*> $object the source shape: parsed, defaulted,
      *     stripped — all of it before the constructor call
      * @param class-string<TDto> $class the DTO to hydrate into; must
      *     exist and be instantiable (checked eagerly)

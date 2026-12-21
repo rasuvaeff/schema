@@ -31,7 +31,7 @@ final class DiscriminatedSchema extends SchemaType
 {
     /**
      * @param string $property the discriminator key, e.g. `'type'`
-     * @param array<int|string, ObjectSchema> $branches tag → branch; each
+     * @param array<int|string, ObjectSchema<*>> $branches tag → branch; each
      *     branch must declare `$property` as a required literal equal to
      *     its key
      */
@@ -152,6 +152,8 @@ final class DiscriminatedSchema extends SchemaType
 
     /**
      * The runtime guard for callers without static analysis.
+     *
+     * @return ObjectSchema<*>
      */
     private function objectBranch(mixed $candidate): ObjectSchema
     {

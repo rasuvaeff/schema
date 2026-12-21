@@ -25,7 +25,7 @@ use Rasuvaeff\Schema\SchemaType;
 final class TupleSchema extends SchemaType
 {
     /**
-     * @param list<SchemaInterface<mixed>> $elements position i is
+     * @param list<SchemaInterface<*>> $elements position i is
      *     validated by `$elements[i]`
      */
     public function __construct(

@@ -35,6 +35,7 @@ use Rasuvaeff\Schema\Unknown;
 final class Wire
 {
     /**
+     * @param SchemaInterface<*> $schema
      * @param mixed $value a value produced by (or parsed through) $schema
      *
      * @return mixed the JSON-shaped value
@@ -47,6 +48,7 @@ final class Wire
 
         if ($schema instanceof TransformSchema) {
             if ($schema->wire instanceof \Closure) {
+                /** @var \Closure(mixed): mixed $wire */
                 $wire = $schema->wire;
 
                 return $wire($value);

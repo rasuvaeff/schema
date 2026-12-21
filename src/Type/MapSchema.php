@@ -27,12 +27,18 @@ use Rasuvaeff\Schema\SchemaType;
  */
 final class MapSchema extends SchemaType
 {
+    /**
+     * @param SchemaInterface<T> $value
+     */
     public function __construct(
         public readonly SchemaInterface $value,
         public readonly ?int $minCount = null,
         public readonly ?int $maxCount = null,
     ) {}
 
+    /**
+     * @return MapSchema<T>
+     */
     public function minCount(int $count): self
     {
         if ($count < 0) {
@@ -46,6 +52,9 @@ final class MapSchema extends SchemaType
         return new self(value: $this->value, minCount: $count, maxCount: $this->maxCount);
     }
 
+    /**
+     * @return MapSchema<T>
+     */
     public function maxCount(int $count): self
     {
         if ($count < 0) {
