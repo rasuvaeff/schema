@@ -123,7 +123,9 @@ final class DiscriminatedSchema extends SchemaType
         $pairs = [];
 
         foreach ($this->branches as $branch) {
-            $pairs[] = [1, $branch->arbitrary()];
+            /** @var ArbitraryInterface<array<string, mixed>> $arbitrary */
+            $arbitrary = $branch->arbitrary();
+            $pairs[] = [1, $arbitrary];
         }
 
         return Gen::frequency($pairs);

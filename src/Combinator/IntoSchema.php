@@ -99,8 +99,11 @@ final class IntoSchema extends SchemaType
     #[\Override]
     public function arbitrary(): ArbitraryInterface
     {
+        /** @var ArbitraryInterface<array<string, mixed>> $source */
+        $source = $this->object->arbitrary();
+
         return Gen::map(
-            $this->object->arbitrary(),
+            $source,
             /**
              * @param array<string, mixed> $properties
              */
