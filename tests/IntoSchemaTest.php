@@ -65,7 +65,7 @@ final class IntoSchemaTest
         Assert::false($result->ok);
         Assert::same(
             $result->errors[0]->message,
-            'Hydration into Rasuvaeff\Schema\Tests\Support\UserDto failed (InvalidArgumentException)',
+            'Hydration into ' . UserDto::class . ' failed (InvalidArgumentException)',
         );
     }
 
